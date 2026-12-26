@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Study Master</title>
+<style>
+:root{--bg:#0b1220;--panel:#141f31;--panel2:#1b2940;--text:#eef4ff;--muted:#9eacc2;--blue:#62a6ff;--cyan:#55dfd0;--line:#2a3952;--green:#64d7a0}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#0b1220,#111d31);color:var(--text);font-family:Arial,"Noto Sans Devanagari",sans-serif}
+header{padding:22px max(5%,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0b1220cc;position:sticky;top:0;backdrop-filter:blur(12px);z-index:2}
+.logo{font-size:21px;font-weight:800;letter-spacing:.5px}.logo span{color:var(--cyan)}.tag{color:var(--muted);font-size:12px;margin-top:4px}
+.wrap{max-width:1120px;margin:auto;padding:28px 20px 60px}.welcome{display:flex;justify-content:space-between;gap:18px;align-items:center;margin-bottom:24px}.welcome h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}.welcome p{margin:0;color:var(--muted)}
+.badge{background:#183c45;color:#8cf0dc;padding:9px 13px;border-radius:30px;font-size:13px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:linear-gradient(145deg,var(--panel),#121c2c);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 12px 30px #0002}.span8{grid-column:span 8}.span4{grid-column:span 4}.span6{grid-column:span 6}.span12{grid-column:span 12}
+.card h2{font-size:17px;margin:0 0 15px}.muted{color:var(--muted);font-size:13px}.stat{font-size:30px;font-weight:800;margin:8px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+button{border:0;border-radius:11px;padding:10px 14px;background:var(--blue);color:#081323;font-weight:700;cursor:pointer}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button.green{background:var(--green)}button:disabled{opacity:.5;cursor:not-allowed}
+input,select{width:100%;padding:11px 12px;background:#0d1726;border:1px solid var(--line);border-radius:10px;color:var(--text);margin:6px 0 10px;outline:none}
+.formrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}.timer{font-size:42px;font-weight:800;letter-spacing:2px;margin:12px 0;color:var(--cyan)}
+ul{list-style:none;padding:0;margin:0}li{padding:11px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}li:last-child{border:0}
+.skillbox{background:#102c38;border:1px solid #245363;padding:14px;border-radius:13px;line-height:1.55}.skillbox strong{color:var(--cyan)}
+.gamegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.game{padding:13px 8px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;text-align:center;font-size:13px}
+.progress{height:9px;background:#26354b;border-radius:20px;overflow:hidden;margin-top:10px}.progress div{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:24px}
+@media(max-width:760px){.span8,.span4,.span6{grid-column:span 12}.welcome{align-items:flex-start;flex-direction:column}.gamegrid{grid-template-columns:repeat(2,1fr)}header{padding:16px 20px}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">STUDY <span>MASTER</span></div><div class="tag">Learn Daily • Play Smart • Become Better</div></div><div class="badge">Your growth space ✦</div></header>
+<main class="wrap">
+<section class="welcome"><div><h1>नमस्ते, आज कुछ नया सीखें! 👋</h1><p>छोटे-छोटे कदम, बड़ी सफलता। अपना आज का लक्ष्य पूरा करें।</p></div><div class="badge" id="today"></div></section>
+<section class="grid">
+<div class="card span8">
+ <div class="row"><h2>⏱️ Study Timer / पढ़ाई का समय</h2><span class="muted">आज का फोकस</span></div>
+ <div class="timer" id="timer">00:00:00</div><div class="row"><button id="start">शुरू करें</button><button id="pause" class="secondary" disabled>रोकें</button><button id="reset" class="secondary">रीसेट</button></div>
+ <p class="muted">टाइमर शुरू करके पढ़ाई करें। पूरा किया गया समय इस डिवाइस पर सेव होगा।</p>
+</div>
+<div class="card span4"><h2>📊 आज की पढ़ाई</h2><div class="stat" id="todayTotal">0 मिनट</div><div class="muted">आज रिकॉर्ड किया गया समय</div><div class="progress"><div id="progress"></div></div><p class="muted">दैनिक लक्ष्य: 2 घंटे</p></div>
+<div class="card span6"><h2>🎯 आज का प्लान / Daily Planner</h2>
+ <form id="taskForm"><input id="task" placeholder="जैसे: भौतिकी का अध्याय 2" required><div class="formrow"><input id="from" type="time" required><input id="to" type="time" required></div><button type="submit">+ प्लान जोड़ें</button></form>
+ <ul id="tasks"></ul>
+</div>
+<div class="card span6"><h2>💡 आज की नई Skill</h2><div class="skillbox"><strong>आज सीखें: सक्रिय रूप से याद करना (Active Recall)</strong><br>किताब पढ़ने के बाद उसे बंद करें और याद करने की कोशिश करें कि आपने क्या सीखा। फिर किताब खोलकर अपनी गलतियाँ जाँचें। यह तरीका सीखने को मजबूत बनाने में मदद करता है।</div></div>
+<div class="card span6"><h2>🧠 Brain Games / दिमागी खेल</h2><p class="muted">शुरुआती संस्करण में 15 गेम के सेक्शन। अभी नीचे दिए गए खेल डेमो हैं।</p><div class="gamegrid" id="games"></div></div>
+<div class="card span6"><h2>🏆 मेरी प्रगति / Monthly Progress</h2><div class="stat" id="monthTotal">0 घंटे 0 मिनट</div><div class="muted">इस महीने की कुल पढ़ाई</div><p class="muted" id="daysCount">पढ़ाई वाले दिन: 0</p><button class="secondary" id="report">रिपोर्ट देखें</button><div id="reportText" class="muted" style="margin-top:10px"></div></div>
+<div class="card span12"><h2>🌱 आज का Motivation</h2><p id="quote">हर दिन थोड़ा बेहतर बनना ही असली प्रगति है।</p></div>
+</section>
+<footer>Study Master • शुरुआती डेमो | आपका डेटा फिलहाल इसी ब्राउज़र/डिवाइस में सेव होता है।</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const key='studyMasterDemoV1';
+let data=JSON.parse(localStorage.getItem(key)||'{"seconds":0,"days":{},"tasks":[]}');
+let running=false, interval=null, session=0;
+const dateKey=()=>new Date().toISOString().slice(0,10);
+const save=()=>localStorage.setItem(key,JSON.stringify(data));
+const today=dateKey();
+$('today').textContent=new Date().toLocaleDateString('hi-IN',{weekday:'long',day:'numeric',month:'long'});
+function fmt(s){let h=Math.floor(s/3600),m=Math.floor(s%3600/60),sec=s%60;return [h,m,sec].map(x=>String(x).padStart(2,'0')).join(':')}
+function render(){
+ let t=data.days[today]||0;$('timer').textContent=fmt(session);$('todayTotal').textContent=Math.floor(t/60)+' मिनट';
+ $('progress').style.width=Math.min(100,t/7200*100)+'%';
+ let month=new Date().toISOString().slice(0,7),sum=0,days=0;
+ Object.entries(data.days).forEach(([d,s])=>{if(d.startsWith(month)){sum+=s;if(s>0)days++}});
+ $('monthTotal').textContent=Math.floor(sum/3600)+' घंटे '+Math.floor(sum%3600/60)+' मिनट';$('daysCount').textContent='पढ़ाई वाले दिन: '+days;
+ $('tasks').innerHTML='';data.tasks.forEach((x,i)=>{let li=document.createElement('li');li.innerHTML='<span>'+escapeHtml(x.name)+' <small class="muted">'+x.from+'–'+x.to+'</small></span><button class="secondary" data-del="'+i+'">हटाएँ</button>';$('tasks').appendChild(li)});
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+$('start').onclick=()=>{if(running)return;running=true;$('start').disabled=true;$('pause').disabled=false;interval=setInterval(()=>{session++;data.days[today]=(data.days[today]||0)+1;data.seconds++;if(session%5===0)save();render()},1000)};
+$('pause').onclick=()=>{running=false;clearInterval(interval);save();$('start').disabled=false;$('pause').disabled=true};
+$('reset').onclick=()=>{if(running){clearInterval(interval);running=false}$('start').disabled=false;$('pause').disabled=true;session=0;render()};
+$('taskForm').onsubmit=e=>{e.preventDefault();data.tasks.push({name:$('task').value,from:$('from').value,to:$('to').value});save();$('task').value='';render()};
+$('tasks').onclick=e=>{let i=e.target.dataset.del;if(i!==undefined){data.tasks.splice(+i,1);save();render()}};
+$('report').onclick=()=>{$('reportText').textContent='इस महीने: '+$('monthTotal').textContent+' | '+$('daysCount').textContent+'. यह रिपोर्ट आपके डिवाइस में सेव किए गए टाइमर रिकॉर्ड पर आधारित है।'};
+const games=['Number Memory','Quick Maths','Pattern Match','Word Recall','Odd One Out','Sequence','Focus Tap','Shape Memory','Logic Puzzle','Color Match','Sudoku Mini','Word Scramble','Spot Difference','Reaction Test','Daily Quiz'];
+$('games').innerHTML=games.map((g,i)=>'<div class="game">'+(i+1)+'. '+g+'</div>').join('');
+render();
+window.addEventListener('beforeunload',()=>{if(running)save()});
+</script>
+</body></html>
